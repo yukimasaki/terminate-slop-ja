@@ -101,3 +101,18 @@ class CountTerms(unittest.TestCase):
         for hit in counts["hits"]:
             line = (self.root / hit["path"]).read_text(encoding="utf-8").splitlines()[hit["line"] - 1]
             self.assertTrue(line.startswith(hit["match"], hit["column"] - 1))
+
+    def test_block_boundaries(self):
+        cases = [
+            ("    ```sh\n    echo 入口\n\n入口を開く。", [4]),
+            ("# 見出しに単独の `\n入口を確認する。\n# 別の見出しに単独の `\n入口を開く。", [2, 4]),
+            ("操作中の表示です。\n[入口]: 未設定", [2]),
+            ("# 見出し\n[入口]: 未設定\n\n入口", [4]),
+            ("本文\n    入口は本文の続き\n\n    入口はコード\n入口", [2, 5]),
+            ("- 項目\n    ```sh\n    入口\n    ```\n    入口", [5]),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                (self.docs / "blocks.md").write_text(text, encoding="utf-8")
+                hits = self.count({"語": ["入口"]}, self.docs)["terms"]["語"]["hits"]
+                self.assertEqual([hit["line"] for hit in hits], expected)

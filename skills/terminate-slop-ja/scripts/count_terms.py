@@ -112,37 +112,55 @@ def markdown_blocks(source):
     references = set()
     start = 0
     fence = None
+    list_indent = 0
     for line_match in re.finditer(r"[^\n]*\n|[^\n]+", source):
         line = line_match[0].removesuffix("\n")
         offset = line_match.start()
         if offset < start:
             continue
-        prefix = LIST_PREFIX.match(line)
-        content_at = prefix.end() if prefix else 0
-        content = line[content_at:]
-        marker = FENCE.fullmatch(content)
+        leading = line[:len(line) - len(line.lstrip(" \t"))]
+        indent = len(leading.expandtabs(4))
         if fence:
-            char, size, list_indent = fence
-            indent = len(line) - len(line.lstrip(" \t"))
-            if not list_indent or not line.strip() or indent >= list_indent:
-                if (marker and not prefix and marker["marker"][0] == char
+            char, size = fence
+            if not line.strip() or indent >= list_indent:
+                marker = FENCE.fullmatch(line)
+                if (marker and indent - list_indent < 4
+                        and marker["marker"][0] == char
                         and len(marker["marker"]) >= size and not marker["tail"].strip()):
                     fence = None
                 start = line_match.end()
                 continue
             fence = None
 
-        quote = content.lstrip(" \t").startswith(">")
+        if line.strip() and indent < list_indent:
+            list_indent = 0
+        # Indented code cannot interrupt an open paragraph.
+        indented = indent - list_indent >= 4
+        if indented and start == offset:
+            start = line_match.end()
+            continue
+        prefix = None if indented else LIST_PREFIX.match(line)
+        if prefix:
+            list_indent = len(prefix[0].expandtabs(4))
+        content_at = prefix.end() if prefix else len(leading)
+        content = line[content_at:]
+        marker = None if indented else FENCE.fullmatch(content)
+        quote = not indented and content.startswith(">")
+        heading = not indented and re.match(r"#{1,6}(?:[ \t]|$)", content)
         opens_fence = marker and (
             marker["marker"][0] == "~" or "`" not in marker["tail"]
         )
-        definition = REFERENCE.match(source, offset + content_at)
-        if quote or opens_fence or definition or not line.strip():
+        definition = None
+        if start == offset or prefix:
+            definition = REFERENCE.match(source, offset + content_at)
+        if heading or quote or opens_fence or definition or not line.strip():
             if start < offset:
                 blocks.append((start, offset))
             start = line_match.end()
+            if heading:
+                blocks.append((offset, start))
             if opens_fence:
-                fence = (marker["marker"][0], len(marker["marker"]), content_at)
+                fence = (marker["marker"][0], len(marker["marker"]))
             if definition:
                 references.add(normalize_reference(definition[1]))
                 start = min(definition.end() + 1, len(source))

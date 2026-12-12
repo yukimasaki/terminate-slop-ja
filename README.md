@@ -42,14 +42,14 @@ terminate-slop-ja を使って、docs/ と AGENTS.md から
 
 ## 候補語の出現箇所を確認する
 
-Python 3.10以上の標準ライブラリだけで実行できます。このリポジトリのルートから、最後の引数を調べたいMarkdownファイルやディレクトリに置き換えてください。
+Python 3.10以上の標準ライブラリだけで実行できます。このリポジトリのルートで次のコマンドを実行すると、READMEの用語を集計できます。
 
 ```sh
-python3 skills/terminate-slop-ja/scripts/count_terms.py --terms skills/terminate-slop-ja/references/terms.json docs/
+python3 skills/terminate-slop-ja/scripts/count_terms.py --terms skills/terminate-slop-ja/references/terms.json README.md
 ```
 
 スクリプトはファイルを変更せず、語ごとの件数と出現箇所をJSONで出力します。「印刷」の「印」も一致するため、修正が必要かどうかは原文で確認してください。[候補語一覧](skills/terminate-slop-ja/references/terms.json)にはプロジェクトで使う表現や活用形を追加できます。
 
-ディレクトリを指定すると、配下のMarkdownファイル（`.md`）を再帰的に調べます。シンボリックリンク、`.git`、`node_modules`は対象外です。調査対象を限定したい場合はファイルを個別に指定してください。
+別の文書を調べるには、最後の引数を対象ファイルのパスに変更してください。ディレクトリを指定すると、配下のMarkdownファイル（`.md`）を再帰的に調べます。シンボリックリンク、`.git`、`node_modules`は対象外です。調査対象を限定したい場合はファイルを個別に指定してください。
 
 コードフェンス、インラインコード、引用記号で始まる行、URL、リンク先は検索から除きます。複雑なMarkdownや、本文に引用した画面ラベルは検索結果に含まれることがあります。
