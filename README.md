@@ -53,3 +53,7 @@ python3 skills/terminate-slop-ja/scripts/count_terms.py --terms skills/terminate
 別の文書を調べるには、最後の引数を対象ファイルのパスに変更してください。ディレクトリを指定すると、配下のMarkdownファイル（`.md`）を再帰的に調べます。シンボリックリンク、`.git`、`node_modules`は対象外です。調査対象を限定したい場合はファイルを個別に指定してください。
 
 コードフェンス、インラインコード、引用記号で始まる行、URL、リンク先は検索から除きます。複雑なMarkdownや、本文に引用した画面ラベルは検索結果に含まれることがあります。
+
+## ライセンス
+
+MIT
